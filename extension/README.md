@@ -1,5 +1,7 @@
 # BUAA CO Syntax
 
+[GitHub 仓库](https://github.com/LCYing101/buaa-co-syntax) · [提交问题](https://github.com/LCYing101/buaa-co-syntax/issues)
+
 Windows x64 离线 Verilog 语法检查、补全、格式化与拓展指令改动标记。
 
 ## 1.3.0 拓展指令模式
@@ -13,13 +15,13 @@ Windows x64 离线 Verilog 语法检查、补全、格式化与拓展指令改�
 - 点状态栏「改动文件」查看列表，可跳到改动块或打开原版对照。也可以在当前文件运行「BUAA CO Syntax: 对照当前文件的原版」。
 - 代码正文使用 VS Code 默认查找高亮，保存文件仍触发原有语法检查。
 
-在同一个窗口操作多份工程时，应将每份工程分别加入多根工作区，或为每份工程打开独立窗口。插件可以覆盖安装到旧版扩展上，现有 `p4Syntax.*`、格式化器 ID 和工程设置可以继续使用。
+在同一个窗口操作多份工程时，应将每份工程分别加入多根工作区，或为每份工程打开独立窗口。现有 `p4Syntax.*` 设置继续适用。格式化器 ID 为 `lcying.p4-offline-syntax`。
 
 ## 1.2.4 换行缩进与文档格式化
 
 - 在 Verilog 和 SystemVerilog 中按 Enter，可按 `module`、`begin`、`case` 和跨行参数/端口列表自动缩进。建议保持 `editor.autoIndent` 为 `full`。本扩展默认开启这两种语言的 `editor.formatOnType`，用于校正新空行的缩进。
 - `Shift+Alt+F`（Windows 默认快捷键）或「格式化文档」整理当前文档的行首缩进。使用当前编辑器的空格/Tab 设置，保留注释、换行和行内手工对齐。遇到不匹配的结束结构或无法确定的条件编译结构，不改动文档。
-- 共存多个格式化器时，选「使用…格式化文档」并选择本扩展。也可将 `editor.defaultFormatter` 设为 `lcying-local.p4-offline-syntax`。需要保存自动整理时，再启用 `editor.formatOnSave`。
+- 共存多个格式化器时，选「使用…格式化文档」并选择本扩展。也可将 `editor.defaultFormatter` 设为 `lcying.p4-offline-syntax`。需要保存自动整理时，再启用 `editor.formatOnSave`。
 
 ## 1.2.3 中文诊断与实例定位
 
@@ -28,7 +30,7 @@ Windows x64 离线 Verilog 语法检查、补全、格式化与拓展指令改�
 
 ## 1.2.2 工程配置与环境自检
 
-- 继续使用 `lcying-local.p4-offline-syntax`、`p4Syntax.*` 和既有检查命令，支持用 VSIX 覆盖升级。
+- 工作区配置与检查命令使用 `p4Syntax.*`。
 - 「BUAA CO Syntax: 应用工程配置」预览并补齐工作区缺失项：源码目录 `src`、顶层 `mips`、标准 `2005`。有冲突的项目设置保持原样；模板位于 `templates/project-settings.json`。
 - 「BUAA CO Syntax: 离线检查工具自检」在输出面板列出实测的宿主运行时、内置 Icarus、工作区有效设置以及检测到的共存插件。自检用独立样例；当前 CPU 要另外运行工程检查。
 - 遇到 `clk/reset` 无驱动提示，检查日志中的工作区和 `-s mips`。不需要修改 CPU 顶层输入，也无需安装系统 Node.js。

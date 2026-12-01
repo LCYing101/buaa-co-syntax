@@ -3,7 +3,7 @@ var assert = require('assert'), fs = require('fs'), path = require('path'), vsco
 
 async function run(folder, checks) {
     var formatConfig = vscode.workspace.getConfiguration('editor');
-    await formatConfig.update('defaultFormatter', 'lcying-local.p4-offline-syntax', vscode.ConfigurationTarget.Workspace);
+    await formatConfig.update('defaultFormatter', 'lcying.p4-offline-syntax', vscode.ConfigurationTarget.Workspace);
     await formatConfig.update('autoIndent', 'full', vscode.ConfigurationTarget.Workspace);
     var file = path.join(folder, 'formatting-scratch.v');
     fs.writeFileSync(file, 'module scratch;\nalways @(*) begin\ncase (d)\n0: q = 0;\nendcase\nend\nchild u(\n.clk(clk),\n.q(q)\n);\nendmodule\n');

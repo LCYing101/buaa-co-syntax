@@ -2,8 +2,8 @@
   "name": "p4-offline-syntax",
   "displayName": "BUAA CO Syntax",
   "description": "Windows x64 离线 Verilog 检查、补全、格式化及拓展指令改动标记，内置 Icarus。",
-  "version": "1.3.0",
-  "publisher": "lcying-local",
+  "version": "1.3.1",
+  "publisher": "LCYing",
   "license": "MIT",
   "engines": {
     "vscode": "^1.40.0"
@@ -185,5 +185,13 @@
         "when": "editorTextFocus && editorLangId == systemverilog"
       }
     ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LCYing101/buaa-co-syntax.git"
+  },
+  "homepage": "https://github.com/LCYing101/buaa-co-syntax#readme",
+  "bugs": {
+    "url": "https://github.com/LCYing101/buaa-co-syntax/issues"
   }
 }

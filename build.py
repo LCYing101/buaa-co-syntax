@@ -66,6 +66,19 @@ flat = ROOT / 'tests/fixtures/flat'
 (flat / '.co/ignored.v').write_text('invalid fixture\n', encoding='ascii')
 (flat / 'offline_tools/ignored.v').write_text('invalid fixture\n', encoding='ascii')
 
+repository = package.get('repository', {}).get('url', '').removesuffix('.git')
+links = {
+    'Source': repository,
+    'GitHub': repository,
+    'Support': package.get('bugs', {}).get('url'),
+    'Learn': package.get('homepage'),
+}
+link_properties = ''.join(
+    '<Property Id="Microsoft.VisualStudio.Services.Links.%s" Value="%s"/>' %
+    (name, escape(url, {'"': '&quot;'}))
+    for name, url in links.items() if url
+)
+
 manifest = '''<?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
@@ -73,14 +86,14 @@ manifest = '''<?xml version="1.0" encoding="utf-8"?>
     <DisplayName>%s</DisplayName>
     <Description xml:space="preserve">%s</Description>
     <Tags>verilog,offline,lint</Tags><Categories>Linters</Categories>
-    <Properties><Property Id="Microsoft.VisualStudio.Code.Engine" Value="%s"/><Property Id="Microsoft.VisualStudio.Code.ExtensionDependencies" Value=""/><Property Id="Microsoft.VisualStudio.Code.ExtensionPack" Value=""/><Property Id="Microsoft.VisualStudio.Code.LocalizedLanguages" Value=""/><Property Id="Microsoft.VisualStudio.Code.ExecutesCode" Value="true"/></Properties>
+    <Properties><Property Id="Microsoft.VisualStudio.Code.Engine" Value="%s"/><Property Id="Microsoft.VisualStudio.Code.ExtensionDependencies" Value=""/><Property Id="Microsoft.VisualStudio.Code.ExtensionPack" Value=""/><Property Id="Microsoft.VisualStudio.Code.LocalizedLanguages" Value=""/><Property Id="Microsoft.VisualStudio.Code.ExecutesCode" Value="true"/>%s</Properties>
     <License>extension/LICENSE.txt</License>
   </Metadata>
   <Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation>
   <Dependencies/>
   <Assets><Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/><Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" Addressable="true"/><Asset Type="Microsoft.VisualStudio.Services.Content.License" Path="extension/LICENSE.txt" Addressable="true"/></Assets>
 </PackageManifest>
-''' % (package['name'], version, package['publisher'], escape(package['displayName']), escape(package['description']), package['engines']['vscode'])
+''' % (package['name'], version, package['publisher'], escape(package['displayName']), escape(package['description']), package['engines']['vscode'], link_properties)
 content_types = '''<?xml version="1.0" encoding="utf-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="json" ContentType="application/json"/><Default Extension="js" ContentType="application/javascript"/><Default Extension="svg" ContentType="image/svg+xml"/><Default Extension="md" ContentType="text/markdown"/><Default Extension="txt" ContentType="text/plain"/><Default Extension="exe" ContentType="application/octet-stream"/><Default Extension="dll" ContentType="application/octet-stream"/><Default Extension="conf" ContentType="text/plain"/><Default Extension="tgt" ContentType="application/octet-stream"/><Default Extension="vpi" ContentType="application/octet-stream"/><Default Extension="vsixmanifest" ContentType="text/xml"/></Types>'''
 vsix = kit / filename
 with zipfile.ZipFile(vsix, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as archive:

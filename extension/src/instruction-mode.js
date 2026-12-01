@@ -92,9 +92,13 @@ function register(vscode, context, output) {
             storage: path.join(storage, 'instruction-baselines', crypto.createHash('sha256').update(root).digest('hex') + '.json'),
             files: new Map(), edits: new Map()
         };
-        if (fs.existsSync(record.storage)) {
-            record.state = JSON.parse(fs.readFileSync(record.storage, 'utf8'));
+        var legacy = path.join(path.dirname(storage), 'lcying-local.p4-offline-syntax',
+            'instruction-baselines', path.basename(record.storage));
+        var saved = fs.existsSync(record.storage) ? record.storage : legacy;
+        if (fs.existsSync(saved)) {
+            record.state = JSON.parse(fs.readFileSync(saved, 'utf8'));
             if (record.state.format !== 1 || !Array.isArray(record.state.baseline)) { throw new Error('基线文件格式不受支持。'); }
+            if (saved !== record.storage) { write(record, record.state); }
         } else {
             write(record, { format: 1, enabled: false, revision: Date.now(), baseline: snapshot(folder.uri.fsPath, directoryList(folder)) });
         }

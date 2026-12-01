@@ -8,7 +8,7 @@ async function waitFor(predicate, label) {
 }
 async function run() {
     var checks = [], folder = vscode.workspace.workspaceFolders[0].uri.fsPath;
-    var extension = vscode.extensions.getExtension('lcying-local.p4-offline-syntax');
+    var extension = vscode.extensions.getExtension('LCYing.p4-offline-syntax');
     assert(extension); await extension.activate();
     var selfTest = await vscode.commands.executeCommand('p4Syntax.selfTest'); assert.strictEqual(selfTest.passed, true);
     checks.push('embedded compiler self-test inside real extension host');

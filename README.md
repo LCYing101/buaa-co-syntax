@@ -4,7 +4,9 @@
 
 ## 安装
 
-下载仓库中的 [1.3.0 离线安装包](buaa-co-syntax-1.3.0-offline.zip)，解压后运行 `install.cmd`。也可以在 VS Code 中执行“扩展：从 VSIX 安装”，选择包内的 `buaa-co-syntax-1.3.0.vsix`，然后重载窗口。
+[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=LCYing.p4-offline-syntax) 当前为私有条目，已获授权的账号可以访问。
+
+需要离线安装时，可以下载仓库中的 [1.3.0 离线安装包](buaa-co-syntax-1.3.0-offline.zip)，解压后运行 `install.cmd`。也可以在 VS Code 中执行“扩展：从 VSIX 安装”，选择包内的 `buaa-co-syntax-1.3.0.vsix`，然后重载窗口。
 
 包内包含 Icarus，运行扩展无需单独安装 Node.js、Python、Java 或 Icarus。支持 Windows 10/11 x64，已在 VS Code 1.75.1 和 1.148.0 中验证。
 
