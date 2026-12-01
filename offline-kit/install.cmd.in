@@ -1,0 +1,50 @@
+@echo off
+setlocal DisableDelayedExpansion
+set "VSIX=@VSIX@"
+set "EXTENSION=@ID@@@VERSION@"
+set "VSCODE_CMD="
+set "OTHER_CODE="
+for /f "delims=" %%I in ('where.exe code.cmd 2^>nul') do call :candidate "%%I"
+if exist "%LOCALAPPDATA%\Programs\Microsoft VS Code\bin\code.cmd" call :candidate "%LOCALAPPDATA%\Programs\Microsoft VS Code\bin\code.cmd"
+if exist "%ProgramFiles%\Microsoft VS Code\bin\code.cmd" call :candidate "%ProgramFiles%\Microsoft VS Code\bin\code.cmd"
+if not exist "%~dp0%VSIX%" (
+  echo Package not found: "%~dp0%VSIX%"
+  goto :failed
+)
+if not defined VSCODE_CMD (
+  echo VS Code CLI was not found.
+  goto :failed
+)
+echo Using VS Code CLI: "%VSCODE_CMD%"
+call "%VSCODE_CMD%" --version
+if errorlevel 1 goto :failed
+if defined OTHER_CODE (
+  echo Multiple VS Code installations were found. Continue only if the CLI shown above is the intended one.
+  choice /C YN /N /M "Install into this VS Code? [Y/N] "
+  if errorlevel 2 exit /b 2
+  if not errorlevel 1 exit /b 2
+)
+call "%VSCODE_CMD%" --install-extension "%~dp0%VSIX%" --force
+if errorlevel 1 goto :failed
+set "VERIFIED="
+for /f "delims=" %%E in ('call "%VSCODE_CMD%" --list-extensions --show-versions') do if /I "%%E"=="%EXTENSION%" set "VERIFIED=1"
+if not defined VERIFIED (
+  echo The CLI did not confirm %EXTENSION%. Check the intended VS Code installation or profile.
+  goto :failed
+)
+echo Installed %EXTENSION%. Reload VS Code and run the BUAA CO Syntax offline self-test to verify the compiler.
+pause
+exit /b 0
+
+:candidate
+if not defined VSCODE_CMD (
+  set "VSCODE_CMD=%~1"
+  exit /b 0
+)
+if /I not "%~1"=="%VSCODE_CMD%" set "OTHER_CODE=1"
+exit /b 0
+
+:failed
+echo In the intended VS Code, choose "Extensions: Install from VSIX..." and select "%~dp0%VSIX%".
+pause
+exit /b 1

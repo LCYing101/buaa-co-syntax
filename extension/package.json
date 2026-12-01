@@ -1,0 +1,189 @@
+{
+  "name": "p4-offline-syntax",
+  "displayName": "BUAA CO Syntax",
+  "description": "Windows x64 离线 Verilog 检查、补全、格式化及拓展指令改动标记，内置 Icarus。",
+  "version": "1.3.0",
+  "publisher": "lcying-local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.40.0"
+  },
+  "categories": [
+    "Linters"
+  ],
+  "main": "./src/extension.js",
+  "activationEvents": [
+    "onLanguage:verilog",
+    "onLanguage:systemverilog",
+    "onCommand:p4Syntax.checkProject",
+    "onCommand:p4Syntax.showLog",
+    "onCommand:p4Syntax.selfTest",
+    "onCommand:p4Syntax.applyP5Configuration",
+    "workspaceContains:src",
+    "onCommand:p4Syntax.applyProjectConfiguration",
+    "onCommand:p4Syntax.toggleInstructionMode",
+    "onCommand:p4Syntax.showInstructionChanges",
+    "onCommand:p4Syntax.compareInstructionBaseline",
+    "onCommand:p4Syntax.importInstructionBaseline"
+  ],
+  "contributes": {
+    "configurationDefaults": {
+      "[verilog]": {
+        "editor.formatOnType": true
+      },
+      "[systemverilog]": {
+        "editor.formatOnType": true
+      }
+    },
+    "languages": [
+      {
+        "id": "verilog",
+        "extensions": [
+          ".v",
+          ".vh"
+        ]
+      },
+      {
+        "id": "systemverilog",
+        "extensions": [
+          ".sv",
+          ".svh"
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "p4Syntax.checkProject",
+        "title": "检查 Verilog 工程",
+        "category": "BUAA CO Syntax"
+      },
+      {
+        "command": "p4Syntax.showLog",
+        "title": "查看语法检查日志",
+        "category": "BUAA CO Syntax"
+      },
+      {
+        "command": "p4Syntax.selfTest",
+        "title": "离线检查工具自检",
+        "category": "BUAA CO Syntax"
+      },
+      {
+        "command": "p4Syntax.applyProjectConfiguration",
+        "title": "应用工程配置",
+        "category": "BUAA CO Syntax"
+      },
+      {
+        "command": "p4Syntax.toggleInstructionMode",
+        "title": "切换拓展指令模式",
+        "category": "BUAA CO Syntax"
+      },
+      {
+        "command": "p4Syntax.showInstructionChanges",
+        "title": "查看拓展指令改动",
+        "category": "BUAA CO Syntax"
+      },
+      {
+        "command": "p4Syntax.compareInstructionBaseline",
+        "title": "对照当前文件的原版",
+        "category": "BUAA CO Syntax"
+      },
+      {
+        "command": "p4Syntax.importInstructionBaseline",
+        "title": "选择原版工程作为基线",
+        "category": "BUAA CO Syntax"
+      }
+    ],
+    "configuration": {
+      "title": "BUAA CO Syntax",
+      "properties": {
+        "p4Syntax.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "打开或保存 Verilog 文件时检查其所在工程。"
+        },
+        "p4Syntax.sourceDirectories": {
+          "scope": "resource",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "src"
+          ],
+          "description": "相对工程根目录的源码目录，递归收集 .v/.sv。默认 src 不存在时使用工程根目录。"
+        },
+        "p4Syntax.topModule": {
+          "scope": "resource",
+          "type": "string",
+          "default": "",
+          "description": "计组 CPU 通常填 mips。指定顶层后，其输入端口按来自外部驱动处理；留空由编译器选择根模块。"
+        },
+        "p4Syntax.standard": {
+          "scope": "resource",
+          "type": "string",
+          "enum": [
+            "2001",
+            "2005",
+            "2005-sv",
+            "2009",
+            "2012"
+          ],
+          "default": "2005",
+          "description": "检查使用的语言标准，不修改文件。"
+        },
+        "p4Syntax.includeDirectories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "额外的 include 搜索目录，相对工程根目录。源码文件所在目录会自动加入。"
+        },
+        "p4Syntax.timeoutSeconds": {
+          "type": "number",
+          "default": 15,
+          "minimum": 1,
+          "maximum": 120,
+          "description": "单次编译检查（包括附加规则）最长秒数。"
+        },
+        "p4Syntax.rules.undrivenSignals": {
+          "type": "boolean",
+          "default": true,
+          "description": "启用 Icarus floating-nets：检查可发现的无驱动 net，不保证覆盖 reg、所有位或未展开模块。"
+        },
+        "p4Syntax.rules.assignmentStyle": {
+          "type": "boolean",
+          "default": true,
+          "description": "提示组合逻辑中的 <= 和时序逻辑中的 =；跳过 for 循环头。时序临时变量的阻塞赋值仍需人工判断。"
+        },
+        "p4Syntax.rules.duplicateCase": {
+          "type": "boolean",
+          "default": true,
+          "description": "提示相同 case 分支和可求值的等值常量分支；参数按源码默认值分析。不检查通配分支的交集。"
+        },
+        "p4Syntax.completion.signals": {
+          "type": "boolean",
+          "default": true,
+          "description": "补全当前模块声明的信号、端口、parameter/localparam，读取未保存内容。"
+        },
+        "p4Syntax.completion.modules": {
+          "type": "boolean",
+          "default": true,
+          "description": "从当前工程源码目录补全模块实例、具名端口和可覆盖参数；不跨工程收集模块。"
+        }
+      }
+    },
+    "keybindings": [
+      {
+        "command": "p4Syntax.toggleInstructionMode",
+        "key": "ctrl+alt+shift+i",
+        "when": "editorTextFocus && editorLangId == verilog"
+      },
+      {
+        "command": "p4Syntax.toggleInstructionMode",
+        "key": "ctrl+alt+shift+i",
+        "when": "editorTextFocus && editorLangId == systemverilog"
+      }
+    ]
+  }
+}

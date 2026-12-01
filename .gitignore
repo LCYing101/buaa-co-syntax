@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+/extension/vendor/
+/extension-sha256.json
+/offline-kit/install.cmd
+/offline-kit/*.vsix
+/offline-kit/templates/
+/tests/fixtures/
+/tests/run-*/
+/tests/*-results.json
+*.log
