@@ -17,7 +17,7 @@ exe = args.code_exe.resolve(strict=True)
 package = json.loads((root.parent / 'extension/package.json').read_text(encoding='utf-8'))
 id = package['publisher'] + '.' + package['name']
 version = package['version']
-vsix = (args.vsix or root.parent / 'offline-kit' / ('buaa-co-syntax-' + version + '.vsix')).resolve(strict=True)
+vsix = (args.vsix or root.parent / 'offline-kit' / (package['name'].lower() + '-' + version + '.vsix')).resolve(strict=True)
 run = (args.run_root.resolve(strict=True) if args.run_root else root) / ('run-' + args.label)
 run.mkdir()  # A fresh profile for every run; existing directories are never reused.
 workspace = run / 'workspace'
@@ -63,7 +63,10 @@ if args.companion:
 code_cli('--install-extension', str(vsix), '--force')
 listing = code_cli('--list-extensions', '--show-versions').lower().splitlines()
 assert [item for item in listing if item.startswith(id.lower() + '@')] == [id.lower() + '@' + version], listing
-installed = next(p for p in extensions.iterdir() if p.is_dir() and p.name.lower() == id.lower() + '-' + version)
+installed = next(p for p in extensions.iterdir() if p.is_dir() and p.name.lower() in {
+    id.lower() + '-' + version,
+    id.lower() + '-' + version + '-win32-x64',
+})
 flags = ['--skip-welcome', '--skip-release-notes', '--disable-updates', '--disable-telemetry', '--disable-gpu', '--disable-workspace-trust', '--proxy-server=127.0.0.1:9']
 with (run / 'host.log').open('wb') as log:
     completed = subprocess.run([str(exe), str(workspace), *profile_args,

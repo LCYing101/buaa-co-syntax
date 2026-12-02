@@ -1,5 +1,5 @@
 'use strict';
-// No npm dependencies; compatible with the Node runtime in VS Code 1.40.
+// No npm dependencies; use the Node runtime bundled with VS Code.
 var fs = require('fs');
 var path = require('path');
 var childProcess = require('child_process');

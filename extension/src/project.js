@@ -1,6 +1,4 @@
 'use strict';
-var fs = require('fs');
-var path = require('path');
 var defaults = require('../templates/project-settings.json');
 
 function plan(config) {
@@ -14,17 +12,10 @@ function plan(config) {
 
 async function apply(vscode, folder, log, confirm) {
     if (!folder) {
-        vscode.window.showWarningMessage('请先打开 包含 src 的 CPU 工程文件夹。');
+        vscode.window.showWarningMessage('请先打开 Verilog 工程文件夹。');
         return { outcome: 'no-workspace' };
     }
     var root = folder.uri.fsPath;
-    var src = path.join(root, defaults['p4Syntax.sourceDirectories'][0]);
-    try {
-        if (!fs.statSync(src).isDirectory()) { throw new Error('src is not a directory'); }
-    } catch (error) {
-        vscode.window.showWarningMessage('未找到可用的源码目录：' + src + '。请先准备 src，再应用 工程配置。');
-        return { outcome: 'no-source' };
-    }
     var configForFolder = function () { return vscode.workspace.getConfiguration(undefined, folder.uri); };
     var changes = plan(configForFolder());
     var additions = changes.filter(function (change) { return change.action === 'add'; });
@@ -40,7 +31,7 @@ async function apply(vscode, folder, log, confirm) {
     }
     var details = additions.map(function (change) { return change.key + ' = ' + JSON.stringify(change.value); }).join('\n');
     var accepted = confirm ? await confirm(root, changes) : await vscode.window.showInformationMessage(
-        '为此工程补齐 ' + additions.length + ' 项 工程配置？',
+        '为此工程补齐 ' + additions.length + ' 项配置？',
         { modal: true, detail: root + '\n\n' + details + '\n\n已有设置保持原样；完整预览见输出面板。' }, '应用缺失项') === '应用缺失项';
     if (!accepted) { return { outcome: 'cancelled', plan: changes }; }
     var target = vscode.workspace.workspaceFile ? vscode.ConfigurationTarget.WorkspaceFolder : vscode.ConfigurationTarget.Workspace;
@@ -60,7 +51,7 @@ async function apply(vscode, folder, log, confirm) {
         return { outcome: 'failed', plan: changes, written: written };
     }
     log.appendLine('工程配置已补写：' + JSON.stringify(written));
-    vscode.window.showInformationMessage('工程配置已补写 ' + written.length + ' 项，请运行“BUAA CO Syntax: 检查 Verilog 工程”核对。');
+    vscode.window.showInformationMessage('工程配置已补写 ' + written.length + ' 项，请运行“BUAA-CO-VerilogSyntax: 检查 Verilog 工程”核对。');
     return { outcome: 'applied', plan: changes, written: written };
 }
 

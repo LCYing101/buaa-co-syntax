@@ -8,7 +8,7 @@ async function waitFor(predicate, label) {
 }
 async function run() {
     var checks = [], folder = vscode.workspace.workspaceFolders[0].uri.fsPath;
-    var extension = vscode.extensions.getExtension('LCYing.p4-offline-syntax');
+    var extension = vscode.extensions.getExtension('LCYing.BUAA-CO-VerilogSyntax');
     assert(extension); await extension.activate();
     var selfTest = await vscode.commands.executeCommand('p4Syntax.selfTest'); assert.strictEqual(selfTest.passed, true);
     checks.push('embedded compiler self-test inside real extension host');
@@ -35,11 +35,12 @@ async function run() {
         checks.push('declining the project configuration preview leaves settings unchanged');
         var applied = await project.apply(vscode, workspaceFolder, log, function (root, plan) {
             assert.strictEqual(root, folder);
-            assert.deepStrictEqual(plan.map(function (item) { return item.action; }), ['conflict', 'keep', 'add']);
+            assert.deepStrictEqual(plan.map(function (item) { return item.action; }), ['conflict', 'add']);
             return true;
         });
         assert.deepStrictEqual(applied.written, ['p4Syntax.standard']);
         assert.deepStrictEqual(getProjectCfg().get('sourceDirectories'), ['keep-existing']);
+        assert.strictEqual(getProjectCfg().get('topModule'), 'mips');
         assert.strictEqual(vscode.workspace.getConfiguration('files', workspaceFolder.uri).get('encoding'), 'utf8');
         assert.strictEqual(getProjectCfg().inspect('standard').workspaceValue, '2005');
         var repeated = await vscode.commands.executeCommand('p4Syntax.applyProjectConfiguration');
@@ -56,30 +57,30 @@ async function run() {
     checks.push('manual project check');
     var edit = new vscode.WorkspaceEdit(); edit.replace(uri, new vscode.Range(new vscode.Position(0, 0), document.positionAt(document.getText().length)), 'module mips; wire a; assign a=1\'b0 endmodule\n');
     await vscode.workspace.applyEdit(edit); await document.save();
-    await waitFor(function () { return vscode.languages.getDiagnostics(uri).some(function (d) { return d.source === 'BUAA CO Syntax/Icarus' && d.severity === vscode.DiagnosticSeverity.Error; }); }, 'save diagnostics');
+    await waitFor(function () { return vscode.languages.getDiagnostics(uri).some(function (d) { return d.source === 'BUAA-CO-VerilogSyntax/Icarus' && d.severity === vscode.DiagnosticSeverity.Error; }); }, 'save diagnostics');
     checks.push('save triggers actual Problems diagnostics');
     var badInstance = 'module mips; wire b;\n  ALU u_alu (\n    .bad_port(1\'b0), .b(b)\n  );\nendmodule\n';
     edit = new vscode.WorkspaceEdit(); edit.replace(uri, new vscode.Range(new vscode.Position(0, 0), document.positionAt(document.getText().length)), badInstance);
     await vscode.workspace.applyEdit(edit); await document.save();
     await waitFor(function () {
         return vscode.languages.getDiagnostics(uri).some(function (d) {
-            return d.source === 'BUAA CO Syntax/Icarus' && d.severity === vscode.DiagnosticSeverity.Error && d.code === 'icarus-unknown-port' &&
+            return d.source === 'BUAA-CO-VerilogSyntax/Icarus' && d.severity === vscode.DiagnosticSeverity.Error && d.code === 'icarus-unknown-port' &&
                 d.range.start.line === 2 && document.getText(d.range) === 'bad_port' && /未知端口.*bad_port/.test(d.message);
         });
     }, 'Chinese error at the unknown port name');
     checks.push('Problems highlights the exact unknown port name with a Chinese message and error code');
     edit = new vscode.WorkspaceEdit(); edit.replace(uri, new vscode.Range(new vscode.Position(0, 0), document.positionAt(document.getText().length)), 'module mips; wire a; assign a=1\'b0; endmodule\n');
     await vscode.workspace.applyEdit(edit); await document.save();
-    await waitFor(function () { return !vscode.languages.getDiagnostics(uri).some(function (d) { return d.source === 'BUAA CO Syntax/Icarus'; }); }, 'clear diagnostics');
+    await waitFor(function () { return !vscode.languages.getDiagnostics(uri).some(function (d) { return d.source === 'BUAA-CO-VerilogSyntax/Icarus'; }); }, 'clear diagnostics');
     checks.push('saving corrected code removes stale errors');
     var config = vscode.workspace.getConfiguration('p4Syntax', vscode.Uri.file(folder));
     await config.update('topModule', 'missing_top', vscode.ConfigurationTarget.Workspace);
     result = await vscode.commands.executeCommand('p4Syntax.checkProject'); assert.strictEqual(result.failed, true);
-    assert(vscode.languages.getDiagnostics(uri).some(function (d) { return d.source === 'BUAA CO Syntax 工具运行'; }));
+    assert(vscode.languages.getDiagnostics(uri).some(function (d) { return d.source === 'BUAA-CO-VerilogSyntax 工具运行'; }));
     checks.push('compiler failure cannot silently appear as success');
     await config.update('topModule', 'mips', vscode.ConfigurationTarget.Workspace);
     result = await vscode.commands.executeCommand('p4Syntax.checkProject'); assert.strictEqual(result.errors, 0);
-    assert.strictEqual(vscode.languages.getDiagnostics(uri).filter(function (d) { return d.source === 'BUAA CO Syntax 工具运行'; }).length, 0);
+    assert.strictEqual(vscode.languages.getDiagnostics(uri).filter(function (d) { return d.source === 'BUAA-CO-VerilogSyntax 工具运行'; }).length, 0);
     checks.push('recovery clears tool errors');
     edit = new vscode.WorkspaceEdit();
     edit.replace(uri, new vscode.Range(new vscode.Position(0, 0), document.positionAt(document.getText().length)), "module mips(input clk,a,output reg q,r,c,output y); wire lost; assign y=lost & a; always @(*) q<=a; always @(posedge clk) r=a; always @(*) case(a) 1'b0:c=0; 1'd0:c=1; default:c=a; endcase endmodule\n");

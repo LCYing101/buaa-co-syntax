@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 /extension/vendor/
 /extension-sha256.json
+/dist/
 /offline-kit/install.cmd
 /offline-kit/*.vsix
 /offline-kit/templates/

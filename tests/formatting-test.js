@@ -44,17 +44,17 @@ check('ternary and logical continuations retain manual alignment',
     'module m;\nassign q = a ? b :\n               c;\nassign y = (a ||\n            b);\nendmodule\n',
     'module m;\n    assign q = a ? b :\n               c;\n    assign y = (a ||\n            b);\nendmodule\n');
 
-var p5 = process.argv[2];
-if (p5) {
-    var files = fs.readdirSync(p5).filter(function (file) { return /\.v$/.test(file); });
+var sourceDirectory = process.argv[2];
+if (sourceDirectory) {
+    var files = fs.readdirSync(sourceDirectory).filter(function (file) { return /\.(v|sv)$/i.test(file); });
     assert(files.length > 0);
     files.forEach(function (file) {
-        var text = rules.decode(fs.readFileSync(path.join(p5, file))), formatted = format(text);
+        var text = rules.decode(fs.readFileSync(path.join(sourceDirectory, file))), formatted = format(text);
         assert.deepStrictEqual(formatted.split('\n').map(strip), text.split('\n').map(strip), file);
         assert.strictEqual(format(formatted), formatted, file);
         console.log(file + ': ' + formatter.indentEdits(text, { tabSize: 4, insertSpaces: true }).length + ' candidate indentation edits');
     });
-    checks.push('P5 RTL candidate edits change only leading whitespace and are idempotent');
+    checks.push('project source edits change only leading whitespace and are idempotent');
 }
 function strip(line) { return line.replace(/^[ \t]*/, ''); }
 fs.writeFileSync(path.join(__dirname, 'formatting-results.json'), JSON.stringify({ passed: true, checks: checks }, null, 2));

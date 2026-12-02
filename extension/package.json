@@ -1,17 +1,40 @@
 {
-  "name": "p4-offline-syntax",
-  "displayName": "BUAA CO Syntax",
+  "name": "BUAA-CO-VerilogSyntax",
+  "displayName": "BUAA-CO-VerilogSyntax",
   "description": "Windows x64 离线 Verilog 检查、补全、格式化及拓展指令改动标记，内置 Icarus。",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "publisher": "LCYing",
   "license": "MIT",
   "engines": {
-    "vscode": "^1.40.0"
+    "vscode": "^1.61.0"
   },
+  "keywords": [
+    "buaa",
+    "verilog",
+    "systemverilog",
+    "icarus",
+    "offline"
+  ],
   "categories": [
     "Linters"
   ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "扩展会调用内置 Icarus 检查工作区中的 Verilog 源码。"
+    },
+    "virtualWorkspaces": false
+  },
   "main": "./src/extension.js",
+  "files": [
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE.txt",
+    "src",
+    "media",
+    "templates",
+    "vendor/iverilog/win32-x64"
+  ],
   "activationEvents": [
     "onLanguage:verilog",
     "onLanguage:systemverilog",
@@ -55,46 +78,46 @@
       {
         "command": "p4Syntax.checkProject",
         "title": "检查 Verilog 工程",
-        "category": "BUAA CO Syntax"
+        "category": "BUAA-CO-VerilogSyntax"
       },
       {
         "command": "p4Syntax.showLog",
         "title": "查看语法检查日志",
-        "category": "BUAA CO Syntax"
+        "category": "BUAA-CO-VerilogSyntax"
       },
       {
         "command": "p4Syntax.selfTest",
         "title": "离线检查工具自检",
-        "category": "BUAA CO Syntax"
+        "category": "BUAA-CO-VerilogSyntax"
       },
       {
         "command": "p4Syntax.applyProjectConfiguration",
         "title": "应用工程配置",
-        "category": "BUAA CO Syntax"
+        "category": "BUAA-CO-VerilogSyntax"
       },
       {
         "command": "p4Syntax.toggleInstructionMode",
         "title": "切换拓展指令模式",
-        "category": "BUAA CO Syntax"
+        "category": "BUAA-CO-VerilogSyntax"
       },
       {
         "command": "p4Syntax.showInstructionChanges",
         "title": "查看拓展指令改动",
-        "category": "BUAA CO Syntax"
+        "category": "BUAA-CO-VerilogSyntax"
       },
       {
         "command": "p4Syntax.compareInstructionBaseline",
         "title": "对照当前文件的原版",
-        "category": "BUAA CO Syntax"
+        "category": "BUAA-CO-VerilogSyntax"
       },
       {
         "command": "p4Syntax.importInstructionBaseline",
         "title": "选择原版工程作为基线",
-        "category": "BUAA CO Syntax"
+        "category": "BUAA-CO-VerilogSyntax"
       }
     ],
     "configuration": {
-      "title": "BUAA CO Syntax",
+      "title": "BUAA-CO-VerilogSyntax",
       "properties": {
         "p4Syntax.enabled": {
           "type": "boolean",
@@ -116,7 +139,7 @@
           "scope": "resource",
           "type": "string",
           "default": "",
-          "description": "计组 CPU 通常填 mips。指定顶层后，其输入端口按来自外部驱动处理；留空由编译器选择根模块。"
+          "description": "填写当前工程的顶层模块名。指定顶层后，其输入端口按来自外部驱动处理；留空由编译器选择根模块。"
         },
         "p4Syntax.standard": {
           "scope": "resource",

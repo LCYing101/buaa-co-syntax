@@ -13,7 +13,7 @@ function activate(context) {
     require('./completion').register(vscode, context);
     require('./formatting').register(vscode, context);
     var diagnostics = vscode.languages.createDiagnosticCollection('p4-offline-syntax');
-    var output = vscode.window.createOutputChannel('BUAA CO Syntax');
+    var output = vscode.window.createOutputChannel('BUAA-CO-VerilogSyntax');
     var status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 15);
     var running = {}, timers = {}, generation = {}, ownedFiles = {};
     status.text = '$(check) 语法检查'; status.tooltip = '保存 Verilog 文件自动检查；单击检查当前工程';
@@ -41,15 +41,15 @@ function activate(context) {
         var editor = vscode.window.activeTextEditor;
         var file = editor && findFolder(editor.document) === folder && isVerilog(editor.document) ? editor.document.uri.fsPath : (files || [])[0];
         if (file) {
-            var diagnostic = new vscode.Diagnostic(new vscode.Range(0, 0, 0, 1), '检查未完成：' + message + '。请运行“BUAA CO Syntax: 查看语法检查日志”。', vscode.DiagnosticSeverity.Error);
-            diagnostic.source = 'BUAA CO Syntax 工具运行'; diagnostics.set(vscode.Uri.file(file), [diagnostic]);
+            var diagnostic = new vscode.Diagnostic(new vscode.Range(0, 0, 0, 1), '检查未完成：' + message + '。请运行“BUAA-CO-VerilogSyntax: 查看语法检查日志”。', vscode.DiagnosticSeverity.Error);
+            diagnostic.source = 'BUAA-CO-VerilogSyntax 工具运行'; diagnostics.set(vscode.Uri.file(file), [diagnostic]);
             ownedFiles[engine.key(folder.uri.fsPath)] = [file];
         }
         status.text = '$(alert) 语法检查未完成'; status.tooltip = message;
     }
     async function check(folder, manual) {
         if (!folder) {
-            if (manual) { vscode.window.showWarningMessage('请先通过“打开文件夹”打开 CPU 工程根目录。'); }
+            if (manual) { vscode.window.showWarningMessage('请先打开 Verilog 工程文件夹。'); }
             return { skipped: true };
         }
         var id = engine.key(folder.uri.fsPath), options = configuration(folder);
@@ -61,7 +61,7 @@ function activate(context) {
         output.appendLine('\n[' + new Date().toLocaleTimeString() + '] ' + folder.uri.fsPath);
         output.appendLine('检查已保存的磁盘文件；不运行仿真、不修改源文件。');
         if (!options.topModule && options.rules.undrivenSignals) {
-            output.appendLine('未指定 p4Syntax.topModule；如果顶层 clk/reset 报无驱动，请核对打开的工作区并设置顶层（计组 CPU 通常是 mips）。');
+            output.appendLine('未指定 p4Syntax.topModule。若顶层输入端口出现无驱动警告，可将此项设为当前工程的顶层模块名。');
         }
         status.text = '$(sync) 正在检查 Verilog';
         var operation;
@@ -86,7 +86,7 @@ function activate(context) {
             result.diagnostics.forEach(function (item) {
                 var severity = item.severity === 'warning' ? vscode.DiagnosticSeverity.Warning : vscode.DiagnosticSeverity.Error;
                 var d = new vscode.Diagnostic(new vscode.Range(item.line, item.column, item.line, item.endColumn || item.column + 1), item.displayMessage || item.message, severity);
-                d.source = item.source || 'BUAA CO Syntax/Icarus';
+                d.source = item.source || 'BUAA-CO-VerilogSyntax/Icarus';
                 if (item.code || item.kind) { d.code = item.code || item.kind; }
                 if (item.source) { output.appendLine(item.file + ':' + (item.line + 1) + ': [' + item.code + '] ' + item.message); }
                 if (item.severity === 'warning') { warnings++; } else { errors++; }
@@ -144,6 +144,7 @@ function activate(context) {
     context.subscriptions.push(vscode.commands.registerCommand('p4Syntax.showLog', function () { output.show(true); }));
     function applyProjectConfiguration() { return project.apply(vscode, selectedFolder(), output); }
     context.subscriptions.push(vscode.commands.registerCommand('p4Syntax.applyProjectConfiguration', applyProjectConfiguration));
+    // Keep the old command ID as an alias for existing keybindings.
     context.subscriptions.push(vscode.commands.registerCommand('p4Syntax.applyP5Configuration', applyProjectConfiguration));
     function reportEnvironment(workspace) {
         var root = workspace ? workspace.uri.fsPath : null;
@@ -197,12 +198,12 @@ function activate(context) {
             output.appendLine('工具自检通过：合法代码、漏分号、无驱动、组合/时序赋值方式、重复 case 均已验证。');
             report.compilerCheck = 'passed';
             output.show(true);
-            vscode.window.showInformationMessage('BUAA CO Syntax 自检通过：内置编译器和规则可用，环境与工作区配置见日志。');
+            vscode.window.showInformationMessage('BUAA-CO-VerilogSyntax 自检通过：内置编译器和规则可用，环境与工作区配置见日志。');
             return { passed: true, environment: report };
         } catch (error) {
             report.compilerCheck = 'failed';
             output.appendLine('自检失败：' + error.stack); output.show(true);
-            vscode.window.showErrorMessage('BUAA CO Syntax 自检失败，请查看输出日志。');
+            vscode.window.showErrorMessage('BUAA-CO-VerilogSyntax 自检失败，请查看输出日志。');
             return { passed: false, environment: report };
         } finally {
             // Only delete the two paths allocated by this command.

@@ -1,27 +1,35 @@
-# BUAA CO Syntax
+# BUAA-CO-VerilogSyntax
 
 [GitHub 仓库](https://github.com/LCYing101/buaa-co-syntax) · [提交问题](https://github.com/LCYing101/buaa-co-syntax/issues)
 
-Windows x64 离线 Verilog 语法检查、补全、格式化与拓展指令改动标记。
+为 Verilog 和 SystemVerilog 工程提供离线语法检查、补全、格式化与拓展指令改动标记，可用于北航计算机组成实验。适用于 Windows 10/11 x64 上的桌面版 VS Code 1.61 及以上版本。
+
+## 开始使用
+
+1. 用 VS Code 打开并信任 Verilog 工程所在的本地文件夹。
+2. 扩展默认递归检查 `src`，没有该目录时从工程根目录查找。可在工作区设置中修改源码目录、语言标准和顶层模块。
+3. 保存 Verilog 文件或运行「BUAA-CO-VerilogSyntax: 检查 Verilog 工程」。诊断显示在编辑器和「问题」面板中。
+
+机房离线安装包见 [GitHub Releases](https://github.com/LCYing101/buaa-co-syntax/releases)。若已安装 `lcying-local.p4-offline-syntax`，请禁用旧版并重载窗口。旧基线存储可访问时，新版会自动迁移对应工程的基线。
 
 ## 1.3.0 拓展指令模式
 
-打开实际 CPU 工程文件夹。首次识别工程时，插件把磁盘上已保存的 Verilog 源文件和头文件保存为该工程的原版基线。每份工程独立记录，重载窗口后沿用原版基线。如果已经动过代码，可运行「BUAA CO Syntax: 选择原版工程作为基线」，选择另一份原始工程。
+打开 Verilog 工程文件夹。首次识别工程时，插件把磁盘上已保存的 Verilog 源文件和头文件保存为该工程的原版基线。每份工程独立记录，重载窗口后沿用原版基线。如果已经动过代码，可运行「BUAA-CO-VerilogSyntax: 选择原版工程作为基线」，选择另一份原始工程。
 
 点状态栏的「拓展模式」按钮，或在 Verilog/SystemVerilog 编辑区按 `Ctrl+Alt+Shift+I` 开关模式。模式关闭期间也会跟踪改动，重新开启时立即显示相对原版的差异。
 
 - 新增和修改共用行号旁的蓝色竖条。删除的代码块以三角标记邻近的代码行，整份文件删除也能从列表打开对照。
 - 空行、换行符差异和纯行首缩进不计为改动。修改中的内容立即参与比较，撤销后标记随之更新。
-- 点状态栏「改动文件」查看列表，可跳到改动块或打开原版对照。也可以在当前文件运行「BUAA CO Syntax: 对照当前文件的原版」。
+- 点状态栏「改动文件」查看列表，可跳到改动块或打开原版对照。也可以在当前文件运行「BUAA-CO-VerilogSyntax: 对照当前文件的原版」。
 - 代码正文使用 VS Code 默认查找高亮，保存文件仍触发原有语法检查。
 
-在同一个窗口操作多份工程时，应将每份工程分别加入多根工作区，或为每份工程打开独立窗口。现有 `p4Syntax.*` 设置继续适用。格式化器 ID 为 `lcying.p4-offline-syntax`。
+在同一个窗口操作多份工程时，应将每份工程分别加入多根工作区，或为每份工程打开独立窗口。现有 `p4Syntax.*` 设置继续适用。格式化器 ID 为 `lcying.buaa-co-verilogsyntax`。
 
 ## 1.2.4 换行缩进与文档格式化
 
 - 在 Verilog 和 SystemVerilog 中按 Enter，可按 `module`、`begin`、`case` 和跨行参数/端口列表自动缩进。建议保持 `editor.autoIndent` 为 `full`。本扩展默认开启这两种语言的 `editor.formatOnType`，用于校正新空行的缩进。
 - `Shift+Alt+F`（Windows 默认快捷键）或「格式化文档」整理当前文档的行首缩进。使用当前编辑器的空格/Tab 设置，保留注释、换行和行内手工对齐。遇到不匹配的结束结构或无法确定的条件编译结构，不改动文档。
-- 共存多个格式化器时，选「使用…格式化文档」并选择本扩展。也可将 `editor.defaultFormatter` 设为 `lcying.p4-offline-syntax`。需要保存自动整理时，再启用 `editor.formatOnSave`。
+- 共存多个格式化器时，选「使用…格式化文档」并选择本扩展。也可将 `editor.defaultFormatter` 设为 `lcying.buaa-co-verilogsyntax`。需要保存自动整理时，再启用 `editor.formatOnSave`。
 
 ## 1.2.3 中文诊断与实例定位
 
@@ -31,9 +39,9 @@ Windows x64 离线 Verilog 语法检查、补全、格式化与拓展指令改�
 ## 1.2.2 工程配置与环境自检
 
 - 工作区配置与检查命令使用 `p4Syntax.*`。
-- 「BUAA CO Syntax: 应用工程配置」预览并补齐工作区缺失项：源码目录 `src`、顶层 `mips`、标准 `2005`。有冲突的项目设置保持原样；模板位于 `templates/project-settings.json`。
-- 「BUAA CO Syntax: 离线检查工具自检」在输出面板列出实测的宿主运行时、内置 Icarus、工作区有效设置以及检测到的共存插件。自检用独立样例；当前 CPU 要另外运行工程检查。
-- 遇到 `clk/reset` 无驱动提示，检查日志中的工作区和 `-s mips`。不需要修改 CPU 顶层输入，也无需安装系统 Node.js。
+- 「BUAA-CO-VerilogSyntax: 应用工程配置」预览并补齐缺失的源码目录和语言标准设置，已有工作区设置优先。模板位于 `templates/project-settings.json`。
+- 「BUAA-CO-VerilogSyntax: 离线检查工具自检」在输出面板列出实测的宿主运行时、内置 Icarus、工作区有效设置以及检测到的共存插件。自检使用独立样例，当前工程可通过工程检查命令验证。
+- 若顶层输入端口出现无驱动提示，可将 `p4Syntax.topModule` 设为实际顶层模块名，并在检查日志中核对编译参数。
 
 ## 1.2.1 减少预期行为提示
 
@@ -59,19 +67,19 @@ Windows x64 离线 Verilog 语法检查、补全、格式化与拓展指令改�
 
 为 Windows x64 上机环境准备的保存检查插件。内置 Icarus Verilog，无需联网、npm、Python、Java、管理员权限，也不需要配置编译器路径。
 
-打开 CPU 工程文件夹后，打开或保存 Verilog 文件，检查该工程 src 下全部源文件。错误显示在编辑器和“问题”面板，状态栏显示错误/警告数量。不会运行仿真，不会修改源文件或 ISE 设置。
+打开或保存 Verilog 文件时，扩展检查该工程源码目录下的全部源文件。错误显示在编辑器和「问题」面板，状态栏显示错误和警告数量。检查过程使用独立的临时文件。
 
-默认使用 Verilog-2005。工程设置中的 p4Syntax.topModule 可指定 mips。默认 src 目录不存在时，检查工程根目录；.co、offline_tools、isim 等目录会被忽略。
+默认使用 Verilog-2005，可通过 `p4Syntax.standard` 选择其他标准。将 `p4Syntax.topModule` 留空时，由 Icarus 选择根模块。默认 `src` 目录不存在时，检查工程根目录，自动跳过 `.co`、`offline_tools`、`isim` 等目录。
 
 命令面板：
 
-- BUAA CO Syntax: 检查 Verilog 工程
-- BUAA CO Syntax: 查看语法检查日志
-- BUAA CO Syntax: 离线检查工具自检
+- BUAA-CO-VerilogSyntax: 检查 Verilog 工程
+- BUAA-CO-VerilogSyntax: 查看语法检查日志
+- BUAA-CO-VerilogSyntax: 离线检查工具自检
 
 修改代码后需要保存，检查的是磁盘上的内容。发生工具运行错误时会显示“检查未完成”，不会伪装成检查通过。多文件工程会报告子模块中的错误。
 
-插件采用 VS Code 1.40 起已有的 API，不依赖旧版 Verilog 插件的检查接口；原插件可继续负责高亮与代码片段。Windows 工具链为 x64 版本，目标系统为 Windows 10/11 x64。
+可继续使用已有的 Verilog 插件提供高亮与代码片段。
 
 检查能发现编译器报告的语法、模块接口、隐式连线等问题，不能替代 ISE 综合和 testbench 仿真。Icarus 与 ISE 对语言及警告的支持可能不同，最终仍需在 ISE 编译和仿真。
 
@@ -85,10 +93,10 @@ Windows x64 离线 Verilog 语法检查、补全、格式化与拓展指令改�
 
 新增规则显示为警告。组合块识别 `always @(*)`、`always @*`、显式电平敏感列表、`always_comb/always_latch`；时序块识别边沿敏感列表及 `always_ff`。for 循环头中的计数器赋值、条件中的 `<=` 比较、initial 和函数/任务内的赋值不会被当成赋值风格错误。时序块中有意使用的临时变量阻塞赋值仍会提示，请人工判断。
 
-无驱动检查通过自有 p4lint.conf 启用 Icarus 的 nodangle 分析和 null 输出目标，既不生成可运行仿真文件，也不执行仿真。只打开 floating-nets 而仍使用原始 null 目标不会实际执行这项分析。指定 topModule 时，检查器在临时文件中为顶层 input 添加外部驱动，避免将板级/testbench 提供的时钟、复位等连线报告为无驱动；临时文件随检查结束删除，CPU 文件不变。未指定顶层时，这类外部输入仍可能出现警告。检查不保证覆盖 reg、数组/向量所有位以及未展开模块，无法替代对赋值完整性的检查。
+无驱动检查通过自定义目标启用 Icarus 的 nodangle 分析。指定 `p4Syntax.topModule` 时，检查器在临时文件中为顶层输入添加外部驱动，避免误报板级或 testbench 提供的时钟、复位等信号。未指定顶层时，这类外部输入仍可能出现警告。检查不保证覆盖 reg、数组或向量的所有位以及未展开的模块。
 
 附加规则使用内置 ivlpp 展开宏和 include，跳过未启用的 ifdef 分支，沿原文件行号报告问题。支持 GBK 中文源文件及中文路径。重复 case 在模块参数的源码默认值下分析；支持常见整数常量、参数别名、算术/位运算、拼接与重复拼接，并考虑可识别的选择器位宽和有符号扩展。无法确定表达式时保守跳过；不做完整 SystemVerilog 语义分析，不检查 casez/casex 不同掩码之间的一般重叠，也不分析函数/任务内部的 case。实例覆盖参数、生成作用域等复杂情况仍需人工核对。
 
-升级到 1.1.0 后原项目 .vscode 无需修改；保存文件或运行项目检查即可。命令“BUAA CO Syntax: 离线检查工具自检”同时验证编译器和三类新规则。
+升级到 1.1.0 后原项目 .vscode 无需修改；保存文件或运行项目检查即可。命令“BUAA-CO-VerilogSyntax: 离线检查工具自检”同时验证编译器和三类新规则。
 
-插件 JavaScript 采用 MIT 许可。vendor 中的 Icarus 及运行库保留各自许可证；第三方来源、对应源码索引和二进制修改说明随工具链保留。本包复用本机 BUAA CO Toolkit 1.5.16 内置的 Windows 工具链，不依赖该插件运行。
+扩展 JavaScript 和文档采用 MIT 许可。内置 Icarus 及运行库保留各自许可证。工具链源自 BUAA CO Toolkit 1.5.16 的 MSYS2 UCRT64 快照。发布附件也列出对应源码与校验值。 [第三方组件及对应源码](https://github.com/LCYing101/buaa-co-syntax/blob/main/THIRD_PARTY_NOTICES.md)

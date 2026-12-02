@@ -271,7 +271,7 @@ function moduleSymbols(tokens) {
         if (tokens.length === 1 && signals[tokens[0].text]) {
             var s = signals[tokens[0].text], w = rangeWidth(s); return w ? vector(ZERO, w, s.signed) : null;
         }
-        // Common P4 selector: a constant bit/part select.
+        // Recognize a constant bit or part select.
         if (tokens.length >= 4 && signals[tokens[0].text] && tokens[1].text === '[' && tokens[tokens.length - 1].text === ']') {
             var parts = split(tokens.slice(2, -1), ':'), left = evaluate(expression(parts[0]), resolve);
             var right = parts[1] && evaluate(expression(parts[1]), resolve);
@@ -297,7 +297,7 @@ function analyze(source, root, options) {
     options = options || {};
     var all = tokenize(source, root), diagnostics = [];
     function warn(token, code, message) {
-        diagnostics.push({ file: token.file, line: token.line, column: token.column, severity: 'warning', source: 'BUAA CO Syntax 规则', code: code, message: message });
+        diagnostics.push({ file: token.file, line: token.line, column: token.column, severity: 'warning', source: 'BUAA-CO-VerilogSyntax 规则', code: code, message: message });
     }
     function inspect(tokens) {
         var symbols = moduleSymbols(tokens), i = 0;

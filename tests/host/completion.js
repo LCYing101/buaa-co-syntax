@@ -7,7 +7,7 @@ exports.run=async function(document,folder,checks){
     fs.writeFileSync(target,'module CompletionTarget #(parameter WIDTH=8)(input a,b,output y);assign y=a&b;endmodule\n');
     try{
         var items=await ask('module mips(input clk);parameter Add=1;wire new_signal;assign new_signal=|;endmodule');
-        assert(items.some(function(i){return i.label==='new_signal' && /^BUAA CO Syntax/.test(i.detail || '');}));assert(items.some(function(i){return i.label==='Add' && i.kind===vscode.CompletionItemKind.Constant;}));
+        assert(items.some(function(i){return i.label==='new_signal' && /^BUAA-CO-VerilogSyntax/.test(i.detail || '');}));assert(items.some(function(i){return i.label==='Add' && i.kind===vscode.CompletionItemKind.Constant;}));
         checks.push('unsaved document supplies signal/parameter completion through real VS Code API');
         items=await ask('module mips;wire a;\n CompletionT|\nendmodule');
         var instance=items.filter(function(i){return i.label==='CompletionTarget';})[0];assert(instance && instance.insertText instanceof vscode.SnippetString);assert(instance.insertText.value.indexOf('.a(${2:a})')>=0);
@@ -20,11 +20,11 @@ exports.run=async function(document,folder,checks){
         var ports=items.filter(function(i){return /CompletionTarget/.test(i.detail || '');});assert(ports.some(function(i){return i.label==='b';}));assert(!ports.some(function(i){return i.label==='a';}));
         checks.push('named-port completion excludes connected ports');
         items=await ask('module mips;CompletionTarget #(.W|) u();endmodule');assert(items.some(function(i){return i.label==='WIDTH';}));
-        items=await ask('module mips; // CompletionT|');assert(!items.some(function(i){return /^BUAA CO Syntax/.test(i.detail || '') || /CompletionTarget/.test(i.detail || '');}));
+        items=await ask('module mips; // CompletionT|');assert(!items.some(function(i){return /^BUAA-CO-VerilogSyntax/.test(i.detail || '') || /CompletionTarget/.test(i.detail || '');}));
         checks.push('named-parameter completion and comment suppression');
         var config=vscode.workspace.getConfiguration('p4Syntax',document.uri);
         await config.update('completion.signals',false,vscode.ConfigurationTarget.Workspace);await config.update('completion.modules',false,vscode.ConfigurationTarget.Workspace);
-        items=await ask('module mips;wire new_signal;\n |\nendmodule');assert(!items.some(function(i){return /^BUAA CO Syntax/.test(i.detail || '');}));
+        items=await ask('module mips;wire new_signal;\n |\nendmodule');assert(!items.some(function(i){return /^BUAA-CO-VerilogSyntax/.test(i.detail || '');}));
         await config.update('completion.signals',true,vscode.ConfigurationTarget.Workspace);await config.update('completion.modules',true,vscode.ConfigurationTarget.Workspace);
         fs.unlinkSync(target);items=await ask('module mips;\n CompletionT|\nendmodule');assert(!items.some(function(i){return i.label==='CompletionTarget';}));
         checks.push('completion switches and deleted-file index invalidation');

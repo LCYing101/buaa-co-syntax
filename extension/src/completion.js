@@ -144,13 +144,13 @@ function proposals(text,offset,file,projectModules,options){
             items.push({label:p.name,kind:'field',detail:(p.direction || p.kind)+' '+p.width+' — '+context.module.name,insert:(context.dot?'':'.')+escapeSnippet(p.name)+'(${1:'+(connectionSymbols.indexOf(p.name)>=0?escapeSnippet(p.name):'')+'})',snippet:true});
         });return items;
     }
-    if(options.signals!==false && current){current.symbols.forEach(function(s){items.push({label:s.name,kind:s.kind==='parameter'||s.kind==='localparam'?'constant':'variable',detail:'BUAA CO Syntax · '+s.kind+' '+s.width+(s.value?' = '+s.value:''),insert:s.name});});}
+    if(options.signals!==false && current){current.symbols.forEach(function(s){items.push({label:s.name,kind:s.kind==='parameter'||s.kind==='localparam'?'constant':'variable',detail:'BUAA-CO-VerilogSyntax · '+s.kind+' '+s.width+(s.value?' = '+s.value:''),insert:s.name});});}
     var line=text.slice(text.lastIndexOf('\n',offset-1)+1,offset);
     if(options.modules!==false && current && offset>current.headerEnd && /^\s*[a-zA-Z_][\w$]*\s*$|^\s*$/.test(line)){
         var counts={};modules.forEach(function(m){counts[m.name]=(counts[m.name]||0)+1;});
         modules.forEach(function(m){if(m.name===current.name || counts[m.name]!==1){return;}
-            items.push({label:m.name,kind:'module',detail:'BUAA CO Syntax · 实例化 '+m.name+'（'+m.ports.length+' 个端口）',insert:snippet(m,current,false),snippet:true});
-            if(m.parameters.length){items.push({label:m.name+' #(...)',filter:m.name,kind:'module',detail:'BUAA CO Syntax · 实例化并覆盖参数',insert:snippet(m,current,true),snippet:true});}
+            items.push({label:m.name,kind:'module',detail:'BUAA-CO-VerilogSyntax · 实例化 '+m.name+'（'+m.ports.length+' 个端口）',insert:snippet(m,current,false),snippet:true});
+            if(m.parameters.length){items.push({label:m.name+' #(...)',filter:m.name,kind:'module',detail:'BUAA-CO-VerilogSyntax · 实例化并覆盖参数',insert:snippet(m,current,true),snippet:true});}
         });
     }
     return items;

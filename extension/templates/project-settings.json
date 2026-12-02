@@ -2,6 +2,5 @@
   "p4Syntax.sourceDirectories": [
     "src"
   ],
-  "p4Syntax.topModule": "mips",
   "p4Syntax.standard": "2005"
 }
