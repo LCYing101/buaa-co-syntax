@@ -19,4 +19,57 @@ test('module templates suppressed in expressions and switches work',function(){a
 test('duplicate module definitions are not guessed',function(){var both=modules.concat(core.parse(target,'duplicate.v').modules);assert(!ask('module mips;\n AL|\nendmodule',both).some(function(p){return p.kind==='module';}));});
 test('dollar signs in legal identifiers are escaped in snippet text',function(){var m=core.parse('module ALU$1(input a$2);endmodule','special.v').modules[0];var s=core.snippet(m,null,false);assert(s.indexOf('ALU\\$1')>=0);assert(s.indexOf('.a\\$2(')>=0);});
 test('real GBK CPU symbols and every module interface',function(){var root=process.env.P4_TEST_PROJECT;if(!root){return;}var ms=[];fs.readdirSync(path.join(root,'src')).filter(function(f){return /\.v$/.test(f);}).forEach(function(f){var s=decode(fs.readFileSync(path.join(root,'src',f)));ms=ms.concat(core.parse(s,f).modules);});assert.strictEqual(ms.length,10);ms.forEach(function(m){assert(m.ports.length>0,m.name);assert(m.ports.every(function(p){return ['input','output','inout'].indexOf(p.direction)>=0;}));});var ctrl=ms.filter(function(m){return m.name==='ctrl';})[0];assert(ctrl.symbols.some(function(s){return s.name==='Type';}));assert(ctrl.parameters.some(function(s){return s.name==='Add';}));});
+test('nested includes contribute guarded parameters only where visible', function () {
+    var headers = {
+        'first.vh': '\x60ifndef FIRST\n\x60define FIRST\n\x60include "second.vh"\n\x60endif\n',
+        'second.vh': '\x60include "first.vh"\n// 地址上界\nlocalparam LIMIT = 8;\n\x60ifdef MISSING\nparameter DISABLED = 1;\n\x60endif\n'
+    };
+    function readInclude(from, name) { return { file: name, text: headers[name] }; }
+    var code = 'module other;\nlocalparam PRIVATE = 1;\nendmodule\n' +
+        'module current;\n\x60include "first.vh"\n\x60include "first.vh"\nwire x = LIMIT;\nendmodule';
+    var offset = code.lastIndexOf('LIMIT') + 'LIMIT'.length;
+    var items = core.proposals(code, offset, 'current.v', [], {}, readInclude);
+    assert.strictEqual(items.filter(function (item) { return item.label==='LIMIT' && item.kind==='constant'; }).length, 1);
+    assert(!items.some(function (item) { return item.label==='PRIVATE' || item.label==='DISABLED'; }));
+    assert.strictEqual(core.meaning(code, offset, 'current.v', readInclude).description, '地址上界');
+});
+
+test('hover prefers same-line comments and resolves shadowed constants in their scope', function () {
+    var code = 'module counter;\r\n// 外层默认值\r\nlocalparam logic LIMIT = 6; // 本地上界\r\n' +
+        'if (1) begin : inner\r\n/* 内层上界 */\r\nlocalparam LIMIT = 4;\r\nwire x = LIMIT;\r\nend\r\n' +
+        'wire y = LIMIT;\r\nwire simple;\r\nendmodule';
+    function hover(reference, name) {
+        var offset = code.indexOf(reference) + reference.indexOf(name) + name.length;
+        return core.meaning(code, offset, 'counter.sv');
+    }
+    assert.strictEqual(hover('x = LIMIT', 'LIMIT').description, '内层上界');
+    assert.strictEqual(hover('y = LIMIT', 'LIMIT').description, '本地上界');
+    assert.strictEqual(hover('wire simple', 'simple'), undefined);
+    assert.strictEqual(core.meaning(code, code.indexOf('本地上界'), 'counter.sv'), undefined);
+});
+
+test('module instances and ports resolve descriptions from their declared module', function () {
+    var source = '/* Counts in units of four. */\nmodule Counter #(parameter STEP=4)(\ninput Enable // Advance one step\n);\nendmodule';
+    var targets = core.parse(source, 'Counter.v').modules;
+    var code = 'module host;\nCounter #(.STEP(2)) u_counter(.Enable(1));\nendmodule';
+    function hint(name) {
+        return core.meaning(code, code.indexOf(name) + name.length, 'host.v', undefined, function () { return targets; });
+    }
+    assert.strictEqual(hint('Counter').description, 'Counts in units of four.');
+    assert.strictEqual(hint('u_counter').description, 'Counts in units of four.');
+    assert.strictEqual(hint('Enable').description, 'Advance one step');
+});
+
+test('P7 source comments take priority over course descriptions', function () {
+    var code = 'module CPU(input [5:0] HWInt, output macroscopic_pc, output m_inst_addr);\n' +
+        'parameter EXC_ADEL=4, CP0_EPC=14, PCM_ERET=4;\nwire F_AdEL;\n' +
+        'wire D_Flush; // 自定义冲刷说明\nendmodule';
+    function hint(name) { return core.meaning(code, code.indexOf(name) + name.length, 'CPU.v').description; }
+    assert.match(hint('F_AdEL'), /取指地址/);
+    assert.match(hint('EXC_ADEL'), /地址异常/);
+    assert.strictEqual(hint('D_Flush'), '自定义冲刷说明');
+    var unrelated = 'module CPU; wire F_AdEL; parameter EXC_ADEL=1; endmodule';
+    assert.strictEqual(core.meaning(unrelated, unrelated.indexOf('EXC_ADEL'), 'CPU.v'), undefined);
+});
+
 fs.writeFileSync(path.join(__dirname,'completion-results.json'),JSON.stringify({passed:true,checks:checks},null,2));

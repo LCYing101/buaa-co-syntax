@@ -8,7 +8,7 @@
 
 离线安装包见 [GitHub Releases](https://github.com/LCYing101/buaa-co-syntax/releases)。解压后运行 `install.cmd`，或在 VS Code 中运行「扩展: 从 VSIX 安装…」并选择包内的 VSIX。
 
-1.3.2 面向 Windows 10/11 x64 桌面版 VS Code 1.61 及以上版本，在受信任的本地工作区运行。包内包含 Icarus，运行扩展无需单独安装 Node.js、Python、Java 或 Icarus。
+1.3.3 面向 Windows 10/11 x64 桌面版 VS Code 1.61 及以上版本，在受信任的本地工作区运行。包内包含 Icarus，运行扩展无需单独安装 Node.js、Python、Java 或 Icarus。
 
 ## 拓展指令模式
 

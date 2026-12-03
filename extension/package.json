@@ -2,7 +2,7 @@
   "name": "BUAA-CO-VerilogSyntax",
   "displayName": "BUAA-CO-VerilogSyntax",
   "description": "Windows x64 离线 Verilog 检查、补全、格式化及拓展指令改动标记，内置 Icarus。",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "publisher": "LCYing",
   "license": "MIT",
   "engines": {
@@ -187,7 +187,7 @@
         "p4Syntax.completion.signals": {
           "type": "boolean",
           "default": true,
-          "description": "补全当前模块声明的信号、端口、parameter/localparam，读取未保存内容。"
+          "description": "补全当前作用域可用的信号、端口及 parameter/localparam，包括头文件中的常量。读取未保存内容。"
         },
         "p4Syntax.completion.modules": {
           "type": "boolean",

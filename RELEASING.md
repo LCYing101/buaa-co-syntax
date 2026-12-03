@@ -10,16 +10,16 @@ Marketplace 扩展 ID 为 `LCYing.BUAA-CO-VerilogSyntax`，平台为 `win32-x64`
 python build.py --toolchain-vsix buaa-co-syntax-1.3.0.vsix --marketplace
 ```
 
-- `dist/buaa-co-verilogsyntax-win32-x64-1.3.2.vsix` 是 Marketplace 上传文件。
-- `dist/buaa-co-verilogsyntax-1.3.2-offline.zip` 是机房离线安装包。
-- `offline-kit/buaa-co-verilogsyntax-1.3.2.vsix` 可直接从 VS Code 安装。`extension-sha256.json` 列出打包前各文件的 SHA-256，构建日志列出每个生成文件的 SHA-256。
+- `dist/buaa-co-verilogsyntax-win32-x64-1.3.3.vsix` 是 Marketplace 上传文件。
+- `dist/buaa-co-verilogsyntax-1.3.3-offline.zip` 是机房离线安装包。
+- `offline-kit/buaa-co-verilogsyntax-1.3.3.vsix` 可直接从 VS Code 安装。`extension-sha256.json` 列出打包前各文件的 SHA-256，构建日志列出每个生成文件的 SHA-256。
 
 用 README 中的测试命令验证源码。在 Windows x64 上用独立 VS Code 配置验证实际发布包。若机房仍用 VS Code 1.75.1，也在该版本上执行一次宿主回归。
 
 ```powershell
 $CodeExe = "$env:LOCALAPPDATA\Programs\Microsoft VS Code\Code.exe"
-$Vsix = "dist/buaa-co-verilogsyntax-win32-x64-1.3.2.vsix"
-python tests/run_host.py clean-132 $CodeExe --vsix $Vsix
+$Vsix = "dist/buaa-co-verilogsyntax-win32-x64-1.3.3.vsix"
+python tests/run_host.py clean-133 $CodeExe --vsix $Vsix
 ```
 
 ## 第三方对应源码
@@ -34,7 +34,7 @@ python third-party/iverilog/bundle_sources.py
 
 ## 上架
 
-1. 在 `LCYing` 发布者后台，首次上架选择 **New extension → Visual Studio Code**，上传 `dist/buaa-co-verilogsyntax-win32-x64-1.3.2.vsix`。后续版本从 `BUAA-CO-VerilogSyntax` 条目的 **Update** 上传，并提高版本号。 [Marketplace 发布者后台](https://marketplace.visualstudio.com/manage)
+1. 在 `LCYing` 发布者后台，首次上架选择 **New extension → Visual Studio Code**，上传 `dist/buaa-co-verilogsyntax-win32-x64-1.3.3.vsix`。后续版本从 `BUAA-CO-VerilogSyntax` 条目的 **Update** 上传，并提高版本号。 [Marketplace 发布者后台](https://marketplace.visualstudio.com/manage)
 2. 等 Marketplace 完成验证，确认条目可见性为公开。退出登录后打开扩展页，在 Windows x64 的桌面版 VS Code 中搜索 `LCYing.BUAA-CO-VerilogSyntax` 并安装。核对版本、平台和「离线检查工具自检」。 [扩展页面](https://marketplace.visualstudio.com/items?itemName=LCYing.BUAA-CO-VerilogSyntax)
 
 [Microsoft 扩展发布文档](https://code.visualstudio.com/api/working-with-extensions/publishing-extension)
